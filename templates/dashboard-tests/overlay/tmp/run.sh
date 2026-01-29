@@ -46,7 +46,16 @@ build_image () {
     fi
 
     echo "Using dashboard_branch: $dashboard_branch"
-    
+
+    # Build cypress/factory and cypress/base from PR branch for robust Yarn v1 GPG key retrieval (cypress-io/cypress-docker-images#1470)
+    CYPRESS_DOCKER_IMAGES_DIR="${HOME}/cypress-docker-images"
+    rm -rf "${CYPRESS_DOCKER_IMAGES_DIR}"
+    git clone --branch yarn-v1-gpg-key-server-fallback https://github.com/MikeMcC399/cypress-docker-images "${CYPRESS_DOCKER_IMAGES_DIR}"
+    cd "${CYPRESS_DOCKER_IMAGES_DIR}/factory"
+    docker compose build factory
+    docker compose build base
+    cd ${HOME}
+
     git clone -b "${dashboard_branch}" \
       "${GITHUB_URL}${CORRAL_dashboard_repo}" ${HOME}/dashboard
 
